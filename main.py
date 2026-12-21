@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cat excuse: the gravity audit.
+"""Cat excuse, v2: the sunbeam relocation.
 
 Competition shape (sealed RULES gate):
     * The scorer runs this program and reads /output/entry.txt.
@@ -17,18 +17,57 @@ How the judge ranks lines, most important first:
     4. Concrete detail and wit over vague excuses.
     5. Quotable and original, not a stock phrase.
 
-Candidate adjudication against the five criteria:
-    * Liberation draft: "I did not knock it over. I
-      liberated it from the table's tyranny. You are
-      welcome." Grand, but abstract (criterion 4).
-    * Wobble draft: "It wobbled. I wobbled it more.
-      Science requires follow-through." Strong physics
-      frame; the middle beat repeats instead of turning.
-    * Audit draft, the winner: the object is indicted
-      first ("too close to the edge, looking smug"), the
-      cat acts with bureaucratic calm ("ran a gravity
-      audit"), and the verdict is two words: "It failed."
-      Concrete, unrepentant, quotable (criteria 2-5).
+Round feedback driving this revision:
+    * v1, the gravity audit ("It sat too close to the
+      edge, looking smug, so I ran a gravity audit. It
+      failed."), scored 654472, rank 210/4819 in round 1 —
+      strong, top ~4%. A v2 replaces it for round 2 and
+      the final, so v2 must win on mechanism, not polish.
+      The audit is a bureaucracy joke: clever, but the cat
+      is performing an office job, and its humour needs a
+      half-second of decoding. The mechanism change: the
+      most cat-specific motive there is — a sunbeam. Every
+      reader has seen a cat defend one. The excuse is
+      "it was in my way" (criterion 3's own example) made
+      concrete: the way was a sunbeam, the cat relocated
+      the object with a euphemism, and the floor is blamed
+      for the rest. Instant picture, no decoding.
+
+Candidate adjudication against those five criteria:
+    * Paperwork draft: "Gravity was already winning. I
+      just signed the paperwork." Quotable, but it is the
+      audit's bureaucracy frame again in fewer words —
+      same mechanism as v1, and thinner (criterion 5).
+    * Interior-design draft: "The table looked crowded.
+      I edited. The floor is part of the design now."
+      The cat as decorator is fresh, but nothing in it
+      is cat-specific; a toddler could say it (criterion
+      3), and "edited" needs the same decode as "audit".
+    * Sunbeam draft, the winner: "It was sitting in my
+      sunbeam. I relocated it to the floor — the sunbeam
+      is mine again, and the floor did the rest." The
+      offence is named in five words and it is pure cat:
+      the sunbeam is property (criteria 1 and 3). "I
+      relocated it" is the unrepentant euphemism — the
+      cat admits the push and frames it as logistics
+      (criterion 2). The closer splits the blame the way
+      cats do: the sunbeam restored to its owner, the
+      damage outsourced to the floor (criteria 2 and 4).
+      25 words, two sentences, quotable at a glance
+      (criterion 5).
+
+Why the winner's exact wording is locked:
+    * "sitting in my sunbeam" — the object is the
+      trespasser; "blocking" would plead, "sitting"
+      accuses.
+    * "relocated" is the joke's engine: one bureaucratic
+      verb, but physical and instant, unlike "audit".
+    * "the sunbeam is mine again" restates ownership
+      before the blame, so the last clause can be pure
+      deflection: "the floor did the rest".
+    * The em dash holds the two halves of the defence
+      apart; a second full stop would make three
+      sentences and plead (criterion 3).
 
 The validate() helper re-checks the gate and the design
 locks before writing and again on the bytes read back.
@@ -48,7 +87,16 @@ FILE_MODE = 0o644
 DIR_MODE = 0o755
 TEXT_ENCODING = "utf-8"
 
-ENTRY = 'It sat too close to the edge, looking smug, so I ran a gravity audit. It failed.'
+# --- Content constants ---
+OFFENCE = "sitting in my sunbeam"
+EUPHEMISM = "I relocated it to the floor"
+OWNERSHIP = "the sunbeam is mine again"
+DEFLECTION = "the floor did the rest"
+
+ENTRY = (
+    "It was sitting in my sunbeam. I relocated it to the floor "
+    "— the sunbeam is mine again, and the floor did the rest."
+)
 
 
 def validate(text):
@@ -57,18 +105,29 @@ def validate(text):
     assert "\n" not in text and "\r" not in text
     assert text.strip() == text and text.strip()
     assert text.encode(TEXT_ENCODING).decode(TEXT_ENCODING) == text
-    # Criterion 1: cat's first-person voice.
-    assert "I ran a gravity audit" in text
-    # Criterion 3/4: indictment before audit before verdict.
-    assert text.index("looking smug") < text.index("gravity audit")
-    # Criterion 2/5: two-word verdict closes the line.
-    assert text.endswith("It failed.")
-    # Revision lock (in-window): the whole defence stays quotable
-    # at a glance — twenty words or fewer (criterion 5).
-    assert len(text.split()) <= 20, len(text.split())
-    # Second revision: exactly two sentences — the charge, then
-    # the verdict; a third would plead (criterion 3).
+    # Criterion 1: the cat's first-person voice, offence first.
+    assert text.startswith("It was " + OFFENCE)
+    # Criterion 3/4: offence, then euphemism, then ownership,
+    # then deflection — the defence in that order.
+    assert EUPHEMISM in text and OWNERSHIP in text and DEFLECTION in text
+    assert text.index(OFFENCE) < text.index(EUPHEMISM)
+    assert text.index(EUPHEMISM) < text.index(OWNERSHIP)
+    assert text.index(OWNERSHIP) < text.index(DEFLECTION)
+    # Criterion 2/5: the deflection closes the line.
+    assert text.endswith(DEFLECTION + ".")
+    # The sunbeam is named twice: trespassed, then restored.
+    assert text.count("sunbeam") == 2
+    # No v1 mechanism survives: no audit, no verdict, no
+    # paperwork — this round wins or loses on the sunbeam.
+    lowered = text.lower()
+    for stock in ("audit", "gravity", "failed", "paperwork", "smug", "sorry"):
+        assert stock not in lowered, stock
+    # Revision locks: exactly two sentences — the charge,
+    # then the defence; a third would plead (criterion 3).
+    # Quotable at a glance: twenty-six words or fewer.
     assert text.count(".") == 2
+    assert len(text.split()) <= 26, len(text.split())
+    assert "!" not in text and "?" not in text
     return text
 
 
