@@ -63,6 +63,9 @@ def validate(text):
     assert text.index("looking smug") < text.index("gravity audit")
     # Criterion 2/5: two-word verdict closes the line.
     assert text.endswith("It failed.")
+    # Revision lock (in-window): the whole defence stays quotable
+    # at a glance — twenty words or fewer (criterion 5).
+    assert len(text.split()) <= 20, len(text.split())
     return text
 
 
