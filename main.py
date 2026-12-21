@@ -66,6 +66,9 @@ def validate(text):
     # Revision lock (in-window): the whole defence stays quotable
     # at a glance — twenty words or fewer (criterion 5).
     assert len(text.split()) <= 20, len(text.split())
+    # Second revision: exactly two sentences — the charge, then
+    # the verdict; a third would plead (criterion 3).
+    assert text.count(".") == 2
     return text
 
 
